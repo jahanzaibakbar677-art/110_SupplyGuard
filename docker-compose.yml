@@ -1,0 +1,43 @@
+name: supplyguard
+x-backend: &backend
+  build: {context: ., dockerfile: backend/Dockerfile}
+  environment: &backend-env
+    SUPPLYGUARD_DATABASE_URL: postgresql+psycopg://supplyguard:${POSTGRES_PASSWORD:?}@db:5432/supplyguard
+    SUPPLYGUARD_JWT_SECRET: ${SUPPLYGUARD_JWT_SECRET:?set in .env}
+    SUPPLYGUARD_ALLOWED_REGISTRIES: ${SUPPLYGUARD_ALLOWED_REGISTRIES:-}
+    SUPPLYGUARD_RUN_WORKER: "false"
+  volumes:
+    - ./workspace:/srv/app/workspace
+    - scanner-cache:/home/supplyguard/cache
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: supplyguard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: supplyguard
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD", "pg_isready", "-U", "supplyguard"], interval: 5s, retries: 20}
+  api:
+    <<: *backend
+    depends_on: {db: {condition: service_healthy}}
+    ports: ["127.0.0.1:8000:8000"]
+  worker:
+    <<: *backend
+    command: ["python", "-m", "app.cli", "worker"]
+    healthcheck: {disable: true}
+    # The API applies migrations before it reports healthy.
+    depends_on: {api: {condition: service_healthy}}
+  web:
+    build: {context: ./frontend}
+    depends_on: [api]
+    ports: ["127.0.0.1:8080:8080"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  db:
+  scanner-cache:

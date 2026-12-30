@@ -1,0 +1,22 @@
+{
+  "mode": "enforced",
+  "rules": {
+    "required_scans": [
+      "dependencies",
+      "secrets",
+      "iac",
+      "sbom"
+    ],
+    "max_critical": 0,
+    "max_high": 5,
+    "max_secrets": 0,
+    "max_iac_failures": 0,
+    "disallowed_container_rules": [
+      "IMG_ROOT_USER",
+      "IMG_SECRET_ENV"
+    ],
+    "require_sbom": true,
+    "require_signature": true,
+    "require_provenance": true
+  }
+}

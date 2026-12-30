@@ -1,0 +1,21 @@
+# Copy to .github/workflows/security.yml in the repository you want to protect.
+# Replace OWNER/SupplyGuard and SHA with your repository and a full commit SHA.
+name: Security
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  supplyguard:
+    uses: OWNER/SupplyGuard/.github/workflows/supplyguard.yml@SHA
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      packages: write
+    with:
+      platform-repository: OWNER/SupplyGuard
+      platform-ref: SHA
+      release: ${{ github.event_name == 'push' }}

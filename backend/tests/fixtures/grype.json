@@ -1,0 +1,5 @@
+{"matches": [{"vulnerability": {"id": "GHSA-fake-fake-fake", "severity": "High", "fix": {"versions": ["1.0.1"]}},
+  "relatedVulnerabilities": [{"id": "CVE-0000-0001"}],
+  "artifact": {"name": "demo-lib", "version": "1.0.0", "locations": [{"path": "/requirements.txt"}]}},
+ {"vulnerability": {"id": "CVE-0000-0003", "severity": "Negligible", "fix": {"versions": []}},
+  "artifact": {"name": "other", "version": "2.0"}}]}
